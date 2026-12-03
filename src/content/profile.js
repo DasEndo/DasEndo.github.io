@@ -1,14 +1,8 @@
-// Personal copy lives here; layout and navigation live in the components.
+// Personal details shared by both languages; translated copy lives in messages.js.
 export const profile = {
-  name: 'Endo',
-  handle: 'DASENDO',
-  tagline: 'Game development, personal projects & more.',
-  location: 'Germany',
+  name: 'Jamie Scheer',
+  firstName: 'Jamie',
   github: 'https://github.com/DasEndo',
-  about: [
-    "I'm a developer from Germany, mostly working on games.",
-    'I also enjoy software and web development. At the moment, I’m working on personal projects and exploring ideas along the way.',
-  ],
   toolbox: [
     { name: 'Unity', kind: 'program', primary: true },
     { name: 'C#', kind: 'language', primary: true },
