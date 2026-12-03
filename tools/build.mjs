@@ -10,10 +10,9 @@ for (const args of [['build'], ['build', '--ssr', 'src/entry-server.js', '--outD
   if (result.status !== 0) process.exit(result.status || 1);
 }
 
-const { render, staticPages, staticRedirects } = await import(pathToFileURL(resolve('.prerender/entry-server.js')).href);
+const { render, staticPages, staticRedirects, headTags, renderHeadTags, escapeHtml: escape, defaultLocale } = await import(pathToFileURL(resolve('.prerender/entry-server.js')).href);
 const template = await readFile('dist/index.html', 'utf8');
 if (!template.includes('<!--ssr-outlet-->')) throw new Error('Missing static rendering outlet.');
-const escape = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
 const renderedPages = new Map();
 const outputRoot = resolve('dist') + sep;
 const claimedOutputs = new Set();
@@ -31,22 +30,29 @@ for (const page of staticPages) {
   const output = outputFile(page.path);
   await mkdir(resolve(output, '..'), { recursive: true });
   const markup = await render(page.path);
-  const metadata = page.noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${escape(page.canonical)}">`;
   const html = template.replace('<!--ssr-outlet-->', markup)
+    .replace(/<html lang="[^"]*">/, `<html lang="${page.locale}">`)
     .replace(/<title>.*?<\/title>/, `<title>${escape(page.title)}</title>`)
-    .replace('</head>', `  ${metadata}\n</head>`);
+    .replace('</head>', `  ${renderHeadTags(headTags(page))}\n  </head>`);
   await writeFile(output, html);
   renderedPages.set(page.path, html);
   console.log(`Generated ${output}`);
 }
 
-for (const { from, to } of staticRedirects) {
-  const target = renderedPages.get(to);
-  if (!target) throw new Error(`Missing redirect destination: ${to}`);
+// Language-neutral URLs pick the visitor's language before the page renders.
+// Mirrors detectLocale() in src/i18n.js. Without JavaScript, they forward to the default language.
+const localeScript = targets => `<script>(function(){var t=${JSON.stringify(targets).replaceAll('<', '\u003c')},l=null;try{l=localStorage.getItem('locale')}catch(e){}if(!t[l]){var n=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];l='en';for(var i=0;i<n.length;i++){var b=String(n[i]).slice(0,2).toLowerCase();if(t[b]){l=b;break}}}location.replace(t[l]+location.search+location.hash)})()</script>`;
+
+for (const { from, targets } of staticRedirects) {
+  const fallback = targets[defaultLocale];
+  const target = renderedPages.get(fallback);
+  if (!target) throw new Error(`Missing redirect destination: ${fallback}`);
   const output = outputFile(from);
   await mkdir(resolve(output, '..'), { recursive: true });
   // Real destination content remains readable even if automatic forwarding is disabled.
-  const html = target.replace('</head>', `  <meta http-equiv="refresh" content="0;url=${escape(to)}">\n  <meta name="robots" content="noindex">\n</head>`);
+  const html = target
+    .replace(/<head>/, `<head>\n    ${localeScript(targets)}\n    <noscript><meta http-equiv="refresh" content="0;url=${escape(fallback)}"></noscript>`)
+    .replace('</head>', `  <meta name="robots" content="noindex">\n  </head>`);
   await writeFile(output, html);
-  console.log(`Generated redirect ${from} → ${to}`);
+  console.log(`Generated redirect ${from} → ${Object.values(targets).join(' | ')}`);
 }

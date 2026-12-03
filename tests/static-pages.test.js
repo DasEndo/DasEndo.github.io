@@ -6,6 +6,16 @@ import { tmpdir } from 'node:os';
 import { createPreviewServer } from '../tools/preview.mjs';
 import { render } from '../.prerender/entry-server.js';
 
+const origin_ = 'https://jamiescheer.de';
+const sections = [
+  ['/de/', '/en/', 'Game Developer aus Hamburg.', 'Game developer based in Hamburg.'],
+  ['/de/projekte/', '/en/projects/', 'Projekte.', 'Projects.'],
+  ['/de/ueber-mich/', '/en/about/', 'Hi, ich bin Jamie Scheer.', 'Hi, I&#39;m Jamie Scheer.'],
+  ['/de/toolbox/', '/en/toolbox/', 'Programme', 'Programs'],
+  ['/de/kontakt/', '/en/contact/', 'contact@jamiescheer.de', 'contact@jamiescheer.de'],
+  ['/de/impressum/', '/en/legal-notice/', 'Diensteanbieter', 'Website provider'],
+];
+
 let server;
 let origin;
 before(async () => {
@@ -19,73 +29,98 @@ before(async () => {
 after(async () => {
   if (server) await new Promise(resolve => server.close(resolve));
 });
+const page = async path => (await fetch(origin + path)).text();
 
-test('clean URLs serve the correct content as HTML before JavaScript runs', async () => {
-  for (const [path, expected] of [
-    ['/', 'Game development, personal projects &amp; more.'],
-    ['/about/', 'mostly working on games'],
-    ['/toolbox/', 'The toolbox.'],
-    ['/contact/', 'dasendo@pm.me'],
-    ['/legal-notice/', 'Website provider'],
-  ]) {
-    const response = await fetch(origin + path);
-    assert.equal(response.status, 200, path);
-    const html = await response.text();
-    assert(html.includes(expected), `Missing prerendered content at ${path}`);
-    assert(!html.includes('<!--ssr-outlet-->'));
-    assert(!/class="[^"]*\bis-ready\b/.test(html), 'Animation must wait until JavaScript is interactive');
-    assert(!html.includes('href="#'), `Hash navigation at ${path}`);
-    assert.match(html, /href="\/"[^>]*class="[^"]*back-link|href="\/about\/"/);
+test('every section is prerendered in both languages before JavaScript runs', async () => {
+  for (const [de, en, deText, enText] of sections) {
+    for (const [path, locale, expected] of [[de, 'de', deText], [en, 'en', enText]]) {
+      const response = await fetch(origin + path);
+      assert.equal(response.status, 200, path);
+      const html = await response.text();
+      assert(html.includes(expected), `Missing prerendered content at ${path}`);
+      assert(html.includes(`<html lang="${locale}">`), `Wrong document language at ${path}`);
+      assert(!html.includes('<!--ssr-outlet-->'));
+      assert(!/class="[^"]*\bis-ready\b/.test(html), 'Animation must wait until JavaScript is interactive');
+      assert(!html.includes('href="#'), `Hash navigation at ${path}`);
+      assert(html.includes(`rel="canonical" href="${origin_}${path}"`), `Canonical at ${path}`);
+      assert(html.includes(`hreflang="de" href="${origin_}${de}"`) && html.includes(`hreflang="en" href="${origin_}${en}"`), `Alternates at ${path}`);
+    }
   }
 });
 
-test('unknown and deeply nested paths return the custom page with HTTP 404', async () => {
-  for (const path of ['/missing/', '/missing/deep/page', '/404.html']) {
+test('the language switch links to the same page in the other language', async () => {
+  const html = await page('/de/ueber-mich/');
+  assert.match(html, /href="\/en\/about\/"[^>]*hreflang="en"/);
+  assert.match(html, /<a aria-current="true" href="\/de\/ueber-mich\/"/);
+  assert(html.includes('href="/de/impressum/"'));
+});
+
+test('language-neutral and previous URLs pick the visitor language and work without JavaScript', async () => {
+  for (const [path, de, en] of [['/', '/de/', '/en/'], ['/about/', '/de/ueber-mich/', '/en/about/'], ['/imprint/', '/de/impressum/', '/en/legal-notice/'], ['/legal-notice/', '/de/impressum/', '/en/legal-notice/']]) {
+    const response = await fetch(origin + path);
+    assert.equal(response.status, 200, path);
+    const html = await response.text();
+    assert(html.includes(`"de":"${de}"`) && html.includes(`"en":"${en}"`), `Locale targets at ${path}`);
+    assert(html.includes(`<noscript><meta http-equiv="refresh" content="0;url=${de}"></noscript>`), path);
+    assert(html.includes('name="robots" content="noindex"'), path);
+  }
+});
+
+test('unknown and deeply nested paths return the bilingual page with HTTP 404', async () => {
+  for (const path of ['/missing/', '/en/missing/deep/page', '/404.html']) {
     const response = await fetch(origin + path);
     assert.equal(response.status, 404, path);
     const html = await response.text();
-    assert(html.includes('Nothing here.'));
-    assert(html.includes('href="/"'));
+    assert(html.includes('Seite nicht gefunden · Page not found'));
+    assert(html.includes('href="/de/"') && html.includes('href="/en/"'));
     assert(html.includes('name="robots" content="noindex"'));
     assert(html.includes('src="/assets/'));
   }
 });
 
 test('slashless page URLs redirect to their static directory', async () => {
-  const response = await fetch(origin + '/about?source=profile', { redirect: 'manual' });
+  const response = await fetch(origin + '/de/ueber-mich?source=profile', { redirect: 'manual' });
   assert.equal(response.status, 301);
-  assert.equal(response.headers.get('location'), '/about/?source=profile');
+  assert.equal(response.headers.get('location'), '/de/ueber-mich/?source=profile');
 });
 
-test('legal notice links use the canonical URL and the previous URL forwards', async () => {
-  const home = await (await fetch(origin + '/')).text();
-  assert(home.includes('href="/legal-notice/"'));
-  assert(!home.includes('href="/imprint/"'));
-  const previous = await fetch(origin + '/imprint/');
-  assert.equal(previous.status, 200);
-  const html = await previous.text();
-  assert(html.includes('http-equiv="refresh" content="0;url=/legal-notice/"'));
-  assert(html.includes('rel="canonical" href="https://dasendo.github.io/legal-notice/"'));
-  assert(html.includes('Website provider'));
-});
-
-test('contact page exposes both email and Discord without JavaScript', async () => {
-  const html = await (await fetch(origin + '/contact/')).text();
-  assert(html.includes('href="mailto:dasendo@pm.me"'));
+test('contact page exposes email and Discord without JavaScript', async () => {
+  const html = await page('/en/contact/');
+  assert(html.includes('href="mailto:contact@jamiescheer.de"'));
   assert(html.includes('Copy email'));
-  assert(html.includes('Copy username'));
   assert(html.includes('>dasendo</code>'));
+  assert((await page('/de/kontakt/')).includes('E-Mail kopieren'));
+});
+
+test('draft projects never reach the published site', async () => {
+  const html = await page('/de/projekte/');
+  assert(!html.includes('Example Project'));
+  assert.equal((await fetch(origin + '/de/projekte/example-project/')).status, 404);
+});
+
+test('privacy policy is linked everywhere and readable in both languages', async () => {
+  for (const [path, locale, expected] of [['/de/datenschutz/', 'de', 'Datenschutzerklärung.'], ['/en/privacy/', 'en', 'The binding privacy policy is available in German']]) {
+    const response = await fetch(origin + path);
+    assert.equal(response.status, 200, path);
+    const html = await response.text();
+    assert(html.includes(expected), path);
+    assert(html.includes(`<html lang="${locale}">`), path);
+    assert(html.includes('GitHub Pages') && html.includes('youtube-nocookie.com'), path);
+    assert(html.includes('Datenschutz-Generator.de'), 'The free generator requires its credit link');
+  }
+  assert((await page('/de/')).includes('href="/de/datenschutz/"'));
+  assert((await page('/en/about/')).includes('href="/en/privacy/"'));
 });
 
 test('production scripts, styles, and icons resolve from nested pages', async () => {
-  const html = await (await fetch(origin + '/about/')).text();
-  const urls = [...html.matchAll(/(?:src|href)="(\/assets\/[^\"]+|\/favicon.svg)"/g)].map(match => match[1]);
+  const html = await page('/en/about/');
+  const urls = [...html.matchAll(/(?:src|href)="(\/assets\/[^"]+|\/favicon.svg)"/g)].map(match => match[1]);
   assert(urls.length >= 3);
   for (const url of urls) assert.equal((await fetch(origin + url)).status, 200, url);
 });
 
 test('physical index.html URLs resolve to the same Vue views as clean URLs', async () => {
-  for (const path of ['/', '/about/', '/toolbox/', '/contact/', '/legal-notice/']) {
+  for (const path of sections.flatMap(([de, en]) => [de, en])) {
     assert.equal(await render(`${path}index.html`), await render(path), path);
   }
 });
@@ -104,7 +139,7 @@ test('preview handles HEAD, malformed paths, traversal, and unsupported methods'
 });
 
 test('preview keeps serving when a custom 404 file is missing', async context => {
-  const directory = await mkdtemp(join(tmpdir(), 'endo-preview-test-'));
+  const directory = await mkdtemp(join(tmpdir(), 'portfolio-preview-test-'));
   const fallbackServer = createPreviewServer(directory);
   context.after(async () => {
     await new Promise(resolve => fallbackServer.close(resolve));

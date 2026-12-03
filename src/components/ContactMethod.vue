@@ -1,5 +1,6 @@
 <script setup>
-import { onMounted, onUnmounted, ref } from 'vue';
+import { computed, onMounted, onUnmounted, ref } from 'vue';
+import { useI18n } from '../i18n.js';
 
 const props = defineProps({ method: { type: Object, required: true } });
 const valueElement = ref(null);
@@ -9,6 +10,10 @@ const hintOpen = ref(false);
 const hintPinned = ref(false);
 const copyState = ref('idle');
 const announcement = ref('');
+const { t, l } = useI18n();
+const label = computed(() => l(props.method.label));
+const copyLabel = computed(() => l(props.method.copyLabel));
+const hint = computed(() => l(props.method.hint));
 const hintId = `contact-hint-${props.method.id}`;
 let resetTimer;
 let active = true;
@@ -52,7 +57,7 @@ async function copyValue() {
     await navigator.clipboard.writeText(props.method.value);
     if (!active) return;
     copyState.value = 'copied';
-    announcement.value = `${props.method.label} copied to clipboard.`;
+    announcement.value = t.value.contact.copiedAnnouncement(label.value);
   } catch {
     if (!active) return;
     const selection = window.getSelection();
@@ -65,7 +70,7 @@ async function copyValue() {
     selection.removeAllRanges();
     selection.addRange(range);
     copyState.value = 'selected';
-    announcement.value = `${props.method.label} selected. You can copy it manually.`;
+    announcement.value = t.value.contact.selectedAnnouncement(label.value);
   } finally {
     copyInFlight = false;
   }
@@ -87,24 +92,24 @@ onUnmounted(() => {
 <template>
   <li class="contact-method">
     <div class="contact-heading">
-      <h2 class="contact-label">{{ method.label }}</h2>
+      <h2 class="contact-label">{{ label }}</h2>
       <span v-if="method.hint" ref="infoElement" class="contact-info" @pointerenter="showHover" @pointerleave="hideHover">
-        <button ref="infoButton" type="button" class="info-button" :aria-label="`${method.label} information`" :aria-expanded="hintOpen" :aria-controls="hintId" :aria-describedby="hintId" @focus="showFocus" @blur="dismissHint" @click="toggleHint" @keydown="onHintKeydown">
+        <button ref="infoButton" type="button" class="info-button" :aria-label="`${label} ${t.contact.information}`" :aria-expanded="hintOpen" :aria-controls="hintId" :aria-describedby="hintId" @focus="showFocus" @blur="dismissHint" @click="toggleHint" @keydown="onHintKeydown">
           <svg class="info-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
             <rect x="2.5" y="2.5" width="11" height="11" rx="2" stroke="currentColor" opacity=".65" />
             <circle cx="8" cy="5.5" r=".75" fill="currentColor" />
             <path d="M8 7.5v3" stroke="currentColor" stroke-linecap="round" />
           </svg>
         </button>
-        <span v-show="hintOpen" :id="hintId" role="tooltip" class="contact-tooltip">{{ method.hint }}</span>
+        <span v-show="hintOpen" :id="hintId" role="tooltip" class="contact-tooltip">{{ hint }}</span>
       </span>
     </div>
     <div class="contact-row">
       <a v-if="method.href" ref="valueElement" class="contact-value contact-link" :href="method.href">{{ method.value }}</a>
       <code v-else ref="valueElement" class="contact-value">{{ method.value }}</code>
-      <button v-if="method.copyLabel" type="button" class="copy-button" :aria-label="method.copyLabel" @click="copyValue">
-        <span :class="{ 'label-hidden': copyState !== 'idle' }">{{ method.copyLabel }}</span>
-        <span v-if="copyState !== 'idle'" class="copy-feedback" aria-hidden="true">{{ copyState === 'copied' ? 'Copied' : 'Selected' }}</span>
+      <button v-if="method.copyLabel" type="button" class="copy-button" :aria-label="copyLabel" @click="copyValue">
+        <span :class="{ 'label-hidden': copyState !== 'idle' }">{{ copyLabel }}</span>
+        <span v-if="copyState !== 'idle'" class="copy-feedback" aria-hidden="true">{{ copyState === 'copied' ? t.contact.copied : t.contact.selected }}</span>
       </button>
     </div>
     <span class="screen-reader-status" role="status" aria-live="polite">{{ announcement }}</span>

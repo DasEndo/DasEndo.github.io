@@ -1,24 +1,72 @@
 import MainMenu from './components/MainMenu.vue';
 import AboutView from './views/AboutView.vue';
+import ProjectsView from './views/ProjectsView.vue';
+import ProjectView from './views/ProjectView.vue';
 import ToolboxView from './views/ToolboxView.vue';
 import ContactView from './views/ContactView.vue';
 import ImprintView from './views/ImprintView.vue';
+import PrivacyView from './views/PrivacyView.vue';
 import NotFoundView from './views/NotFoundView.vue';
+import { defaultLocale, localize, locales } from './i18n.js';
+import { messages } from './content/messages.js';
 import { profile } from './content/profile.js';
-
-const title = label => `${label} - ${profile.name}`;
+import { publishedProjects } from './content/projects.js';
+import { localizedPath } from './paths.js';
 
 // One registry controls Vue routes, menu entries, and the generated HTML pages.
-export const pages = [
-  { name: 'menu', path: '/', title: `${profile.name}'s personal space`, component: MainMenu },
-  { name: 'about', path: '/about/', label: 'About me', title: title('About'), component: AboutView, menu: true },
-  { name: 'toolbox', path: '/toolbox/', label: 'Toolbox', title: title('Toolbox'), component: ToolboxView, menu: true },
-  { name: 'contact', path: '/contact/', label: 'Say hello', title: title('Contact'), component: ContactView, menu: true },
-  { name: 'legal-notice', path: '/legal-notice/', title: title('Legal notice'), component: ImprintView },
-  { name: 'notfound', path: '/404.html', title: title('Page not found'), component: NotFoundView, noindex: true },
+// Every section exists once per language, under /de/… and /en/… with translated slugs (see paths.js).
+const sections = [
+  { page: 'menu', component: MainMenu },
+  { page: 'projects', component: ProjectsView, menu: true },
+  { page: 'about', component: AboutView, menu: true },
+  { page: 'toolbox', component: ToolboxView, menu: true },
+  { page: 'contact', component: ContactView, menu: true },
+  { page: 'legal', component: ImprintView },
+  { page: 'privacy', component: PrivacyView },
 ];
-export const menuPages = pages.filter(page => page.menu);
+
+const title = label => `${label} – ${profile.name}`;
+const alternatesFor = (page, project) => Object.fromEntries(locales.map(locale => [locale, localizedPath(page, locale, project)]));
+
+export const pages = [
+  ...locales.flatMap(locale => sections.map(section => ({
+    name: `${section.page}-${locale}`,
+    page: section.page,
+    locale,
+    path: localizedPath(section.page, locale),
+    label: messages[locale].nav[section.page],
+    title: section.page === 'menu' ? messages[locale].meta.siteTitle : title(messages[locale].nav[section.page]),
+    description: messages[locale].meta.description,
+    alternates: alternatesFor(section.page),
+    component: section.component,
+    menu: Boolean(section.menu),
+  }))),
+  ...locales.flatMap(locale => publishedProjects.map(project => ({
+    name: `project-${project.slug}-${locale}`,
+    page: 'project',
+    project: project.slug,
+    parent: localizedPath('projects', locale),
+    locale,
+    path: localizedPath('project', locale, project.slug),
+    title: title(project.title),
+    description: localize(project.summary, locale),
+    image: project.cover,
+    alternates: alternatesFor('project', project.slug),
+    component: ProjectView,
+  }))),
+  // The not-found page is bilingual, since GitHub Pages serves one file for every missing URL.
+  { name: 'notfound', page: 'notfound', locale: defaultLocale, path: '/404.html', title: '404 – Jamie Scheer', description: messages[defaultLocale].meta.description, component: NotFoundView, noindex: true },
+];
+export const menuPages = locale => pages.filter(page => page.menu && page.locale === locale);
 export const notFoundPage = pages.find(page => page.name === 'notfound');
 
-// Emit a static redirect as well as handling old links during client navigation.
-export const redirects = [{ from: '/imprint/', to: '/legal-notice/' }];
+// Language-neutral entry points. The visitor's language decides the destination (see build.mjs).
+// The old English-only URLs stay as entry points so existing links keep working.
+export const redirects = [
+  { from: '/', page: 'menu' },
+  { from: '/about/', page: 'about' },
+  { from: '/toolbox/', page: 'toolbox' },
+  { from: '/contact/', page: 'contact' },
+  { from: '/legal-notice/', page: 'legal' },
+  { from: '/imprint/', page: 'legal' },
+].map(redirect => ({ ...redirect, targets: alternatesFor(redirect.page) }));

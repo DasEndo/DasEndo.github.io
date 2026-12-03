@@ -2,11 +2,14 @@
 import ContentPanel from '../components/ContentPanel.vue';
 import ContactMethod from '../components/ContactMethod.vue';
 import { contactMethods } from '../content/contact.js';
+import { useI18n } from '../i18n.js';
+
+const { t } = useI18n();
 </script>
 
 <template>
-  <ContentPanel title="Say hello.">
-    <p class="panel-intro">Want to get in touch? Here's where you can find me.</p>
+  <ContentPanel :title="t.contact.title">
+    <p class="panel-intro">{{ t.contact.intro }}</p>
     <ul class="contact-methods">
       <ContactMethod v-for="method in contactMethods" :key="method.id" :method="method" />
     </ul>

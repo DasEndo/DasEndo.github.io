@@ -1,6 +1,6 @@
 {
-  "name": "endo-personal-space",
-  "version": "1.0.1",
+  "name": "jamie-scheer-portfolio",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@11.25.0",
@@ -11,7 +11,7 @@
     "dev": "vite --host 127.0.0.1",
     "build": "node tools/build.mjs",
     "preview": "node tools/preview.mjs",
-    "test": "node --test tests/navigation.test.js",
+    "test": "node --test tests/navigation.test.js tests/locale.test.js",
     "test:static": "node --test tests/static-pages.test.js"
   },
   "dependencies": {

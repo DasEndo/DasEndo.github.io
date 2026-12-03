@@ -1,12 +1,18 @@
 <script setup>
-import ContentPanel from '../components/ContentPanel.vue';
 import { RouterLink } from 'vue-router';
-import { profile } from '../content/profile.js';
+import ContentPanel from '../components/ContentPanel.vue';
+import { useI18n } from '../i18n.js';
+import { localizedPath } from '../paths.js';
+
+const { locale, t } = useI18n();
 </script>
 
 <template>
-  <ContentPanel :title="`Hey, I'm ${profile.name}.`">
-    <div class="prose"><p v-for="paragraph in profile.about" :key="paragraph">{{ paragraph }}</p></div>
-    <nav class="inline-links" aria-label="Explore more"><RouterLink to="/toolbox/">The toolbox ↗</RouterLink><RouterLink to="/contact/">Say hello ↗</RouterLink></nav>
+  <ContentPanel :title="t.about.title">
+    <div class="prose"><p v-for="paragraph in t.about.paragraphs" :key="paragraph">{{ paragraph }}</p></div>
+    <nav class="inline-links" :aria-label="t.about.linksLabel">
+      <RouterLink :to="localizedPath('projects', locale)">{{ t.about.links.projects }} <span aria-hidden="true">→</span></RouterLink>
+      <RouterLink :to="localizedPath('contact', locale)">{{ t.about.links.contact }} <span aria-hidden="true">→</span></RouterLink>
+    </nav>
   </ContentPanel>
 </template>
