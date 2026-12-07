@@ -53,8 +53,8 @@ iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .video-facade:hover img, .video-facade:focus-visible img { opacity: .85; }
 .video-caption { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 18px; background: linear-gradient(transparent, rgb(0 0 0 / .65)); font-size: 13px; }
 .video-notice { margin-top: 10px; color: var(--muted); font-size: 12px; line-height: 1.6; }
-.video-notice a { color: var(--text-soft); text-decoration: underline; text-decoration-color: var(--accent-ink); text-underline-offset: 3px; }
-.video-notice a:hover { color: #fff; }
+.video-notice a { color: var(--text-soft); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; transition: color .18s, text-decoration-color .18s; }
+.video-notice a:hover, .video-notice a:focus-visible { color: #fff; text-decoration-color: var(--accent-ink); }
 .video-frame { transition: border-color .2s; }
 .video-frame:has(.video-facade:hover), .video-frame:has(.video-facade:focus-visible) { border-color: rgb(139 163 255 / .45); }
 </style>

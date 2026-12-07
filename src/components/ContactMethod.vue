@@ -130,7 +130,7 @@ onUnmounted(() => {
 .contact-tooltip { position: absolute; top: 100%; left: 0; z-index: 3; width: min(290px, 100%); padding: 12px 14px; border: 1px solid #3a3a3a; border-radius: 4px; background: #1b1b1b; color: #ccc; font-size: 12px; line-height: 1.65; box-shadow: 0 8px 24px #0005; }
 .contact-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; min-height: 44px; gap: 12px; }
 .contact-value { min-width: 0; font-family: inherit; font-size: clamp(18px, 3vw, 27px); font-weight: 350; line-height: 1.5; overflow-wrap: anywhere; user-select: all; }
-.contact-link { text-decoration: underline; text-decoration-color: #555; text-underline-offset: 6px; text-decoration-thickness: 1px; }
+.contact-link { text-decoration: underline; text-decoration-color: var(--line-strong); transition: color .18s, text-decoration-color .18s; text-underline-offset: 6px; text-decoration-thickness: 1px; }
 .contact-link:hover, .contact-link:focus-visible { color: #fff; text-decoration-color: var(--accent-ink); }
 .copy-button { position: relative; min-height: 44px; background: none; color: #ccc; border: 1px solid #3b3b3b; border-radius: 3px; padding: 11px 15px; font-size: 11px; cursor: pointer; }
 .copy-button:hover, .copy-button:focus-visible { border-color: #888; color: #fff; }

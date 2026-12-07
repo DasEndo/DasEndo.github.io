@@ -28,8 +28,8 @@ const { locale, t } = useI18n();
 <style scoped>
 .privacy-summary { margin-bottom: 40px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
 .privacy-summary ul { margin: 0 0 20px; padding-left: 20px; }
-.privacy-summary a { text-decoration: underline; text-decoration-color: var(--accent-ink); text-underline-offset: 4px; }
-.privacy-summary a:hover, .privacy-summary a:focus-visible { color: #fff; }
+.privacy-summary a { text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 4px; transition: color .18s, text-decoration-color .18s; }
+.privacy-summary a:hover, .privacy-summary a:focus-visible { color: #fff; text-decoration-color: var(--accent-ink); }
 .privacy-policy { max-width: 760px; font-size: 15px; overflow-wrap: anywhere; }
 .privacy-policy :deep(h2) { scroll-margin-top: 24px; font-size: 19px; margin-top: 44px; }
 .privacy-policy :deep(h3) { margin: 24px 0 8px; font-size: 15px; font-weight: 500; color: var(--text); }

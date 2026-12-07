@@ -90,8 +90,9 @@ kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; 
 .inline-links a:hover span, .inline-links a:focus-visible span { transform: translateX(3px); }
 .legal-copy h2 { font-size: 16px; font-weight: 500; color: var(--text); margin: 28px 0 12px; }
 .legal-copy address { font-style: normal; }
-.legal-copy a { text-decoration: underline; text-decoration-color: var(--accent-ink); text-underline-offset: 4px; transition: color .18s; }
-.legal-copy a:hover, .legal-copy a:focus-visible { color: #fff; }
+/* Text links: grey underline that turns blue on hover, like the links on the about page. */
+.legal-copy a { text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 4px; transition: color .18s, text-decoration-color .18s; }
+.legal-copy a:hover, .legal-copy a:focus-visible { color: #fff; text-decoration-color: var(--accent-ink); }
 
 /* Buttons */
 .button { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 10px 18px; border: 1px solid var(--line-strong); border-radius: 8px; background: rgb(12 14 21 / .6); color: var(--text); font-size: 14px; transition: border-color .18s, background .18s, transform .18s; }
