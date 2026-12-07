@@ -11,7 +11,7 @@ const sections = [
   ['/de/', '/en/', 'Game Developer aus Hamburg.', 'Game developer based in Hamburg.'],
   ['/de/projekte/', '/en/projects/', 'Projekte.', 'Projects.'],
   ['/de/ueber-mich/', '/en/about/', 'Hi, ich bin Jamie Scheer.', 'Hi, I&#39;m Jamie Scheer.'],
-  ['/de/toolbox/', '/en/toolbox/', 'Programme', 'Programs'],
+  ['/de/faehigkeiten/', '/en/skills/', 'Viel Erfahrung', 'Experienced'],
   ['/de/kontakt/', '/en/contact/', 'contact@jamiescheer.de', 'contact@jamiescheer.de'],
   ['/de/impressum/', '/en/legal-notice/', 'Diensteanbieter', 'Website provider'],
 ];
@@ -56,7 +56,7 @@ test('the language switch links to the same page in the other language', async (
 });
 
 test('language-neutral and previous URLs pick the visitor language and work without JavaScript', async () => {
-  for (const [path, de, en] of [['/', '/de/', '/en/'], ['/about/', '/de/ueber-mich/', '/en/about/'], ['/imprint/', '/de/impressum/', '/en/legal-notice/'], ['/legal-notice/', '/de/impressum/', '/en/legal-notice/']]) {
+  for (const [path, de, en] of [['/', '/de/', '/en/'], ['/about/', '/de/ueber-mich/', '/en/about/'], ['/imprint/', '/de/impressum/', '/en/legal-notice/'], ['/legal-notice/', '/de/impressum/', '/en/legal-notice/'], ['/toolbox/', '/de/faehigkeiten/', '/en/skills/'], ['/de/toolbox/', '/de/faehigkeiten/', '/de/faehigkeiten/'], ['/en/toolbox/', '/en/skills/', '/en/skills/']]) {
     const response = await fetch(origin + path);
     assert.equal(response.status, 200, path);
     const html = await response.text();
@@ -82,6 +82,14 @@ test('slashless page URLs redirect to their static directory', async () => {
   const response = await fetch(origin + '/de/ueber-mich?source=profile', { redirect: 'manual' });
   assert.equal(response.status, 301);
   assert.equal(response.headers.get('location'), '/de/ueber-mich/?source=profile');
+});
+
+test('skills page shows the main areas and keeps the others behind a toggle', async () => {
+  const html = await page('/en/skills/');
+  const [main, more] = html.split('<details');
+  assert(more, 'Missing toggle for the other areas');
+  assert(main.includes('Game Development') && main.includes('Workflow'));
+  assert(more.includes('Photoshop') && more.includes('Basics') && !/<details[^>]*open/.test(html));
 });
 
 test('contact page exposes email and Discord without JavaScript', async () => {

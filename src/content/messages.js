@@ -3,13 +3,13 @@ export const messages = {
   de: {
     meta: {
       siteTitle: 'Jamie Scheer – Game Developer',
-      description: 'Jamie Scheer, Game Developer aus Hamburg. Projekte, Toolbox und Kontakt.',
+      description: 'Jamie Scheer, Game Developer aus Hamburg. Projekte, Fähigkeiten und Kontakt.',
     },
     nav: {
       menu: 'Hauptmenü',
       projects: 'Projekte',
       about: 'Über mich',
-      toolbox: 'Toolbox',
+      skills: 'Fähigkeiten',
       contact: 'Kontakt',
       legal: 'Impressum',
       privacy: 'Datenschutz',
@@ -55,11 +55,13 @@ export const messages = {
       privacyLink: 'Datenschutzerklärung',
       playVideo: 'Video abspielen',
     },
-    toolbox: {
-      title: 'Toolbox.',
-      intro: 'Mein Standard-Setup und weitere Software und Sprachen, mit denen ich vertraut bin.',
-      programs: 'Programme',
-      languages: 'Sprachen und Frameworks',
+    skills: {
+      title: 'Fähigkeiten.',
+      intro: 'Was ich nutze, hängt vom Projekt ab. Hier ist alles, womit ich arbeite, nach Bereichen sortiert.',
+      experienced: 'Viel Erfahrung',
+      basics: 'Grundlagen',
+      usedIn: 'Eingesetzt in',
+      more: 'Weitere Bereiche',
     },
     contact: {
       title: 'Kontakt.',
@@ -83,13 +85,13 @@ export const messages = {
   en: {
     meta: {
       siteTitle: 'Jamie Scheer – Game Developer',
-      description: 'Jamie Scheer, game developer based in Hamburg. Projects, toolbox and contact.',
+      description: 'Jamie Scheer, game developer based in Hamburg. Projects, skills and contact.',
     },
     nav: {
       menu: 'Main menu',
       projects: 'Projects',
       about: 'About me',
-      toolbox: 'Toolbox',
+      skills: 'Skills',
       contact: 'Contact',
       legal: 'Legal notice',
       privacy: 'Privacy',
@@ -135,11 +137,13 @@ export const messages = {
       privacyLink: 'Privacy policy',
       playVideo: 'Play video',
     },
-    toolbox: {
-      title: 'The toolbox.',
-      intro: "My usual setup, plus other software and languages I'm familiar with.",
-      programs: 'Programs',
-      languages: 'Languages and frameworks',
+    skills: {
+      title: 'Skills.',
+      intro: 'What I use depends on the project. Here is everything I work with, sorted by area.',
+      experienced: 'Experienced',
+      basics: 'Basics',
+      usedIn: 'Used in',
+      more: 'More areas',
     },
     contact: {
       title: 'Get in touch.',

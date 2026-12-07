@@ -2,7 +2,7 @@
 
 The source for [jamiescheer.de](https://jamiescheer.de/), my portfolio as a game developer. A minimal dark design with one blue accent, a game-inspired main menu, and a calm animated background.
 
-The site introduces me, my projects, my development toolbox, and ways to get in touch, in German and English.
+The site introduces me, my projects, my skills, and ways to get in touch, in German and English.
 
 ## Built with
 
@@ -54,7 +54,7 @@ The production preview runs at <http://127.0.0.1:4173/>. It serves the generated
 ```text
 src/
   components/       Shared interface components
-  content/          Profile, toolbox, contact, and legal-notice content
+  content/          Profile, skills, contact, and legal-notice content
   views/            Page components
   styles/           Shared theme and responsive layout
   pages.js          Routes and main-menu entries

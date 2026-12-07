@@ -2,7 +2,7 @@ import MainMenu from './components/MainMenu.vue';
 import AboutView from './views/AboutView.vue';
 import ProjectsView from './views/ProjectsView.vue';
 import ProjectView from './views/ProjectView.vue';
-import ToolboxView from './views/ToolboxView.vue';
+import SkillsView from './views/SkillsView.vue';
 import ContactView from './views/ContactView.vue';
 import ImprintView from './views/ImprintView.vue';
 import PrivacyView from './views/PrivacyView.vue';
@@ -19,7 +19,7 @@ const sections = [
   { page: 'menu', component: MainMenu },
   { page: 'projects', component: ProjectsView, menu: true },
   { page: 'about', component: AboutView, menu: true },
-  { page: 'toolbox', component: ToolboxView, menu: true },
+  { page: 'skills', component: SkillsView, menu: true },
   { page: 'contact', component: ContactView, menu: true },
   { page: 'legal', component: ImprintView },
   { page: 'privacy', component: PrivacyView },
@@ -65,8 +65,14 @@ export const notFoundPage = pages.find(page => page.name === 'notfound');
 export const redirects = [
   { from: '/', page: 'menu' },
   { from: '/about/', page: 'about' },
-  { from: '/toolbox/', page: 'toolbox' },
+  { from: '/toolbox/', page: 'skills' },
+  // The skills page was called toolbox before. These keep their language.
+  { from: '/de/toolbox/', page: 'skills', locale: 'de' },
+  { from: '/en/toolbox/', page: 'skills', locale: 'en' },
   { from: '/contact/', page: 'contact' },
   { from: '/legal-notice/', page: 'legal' },
   { from: '/imprint/', page: 'legal' },
-].map(redirect => ({ ...redirect, targets: alternatesFor(redirect.page) }));
+].map(({ locale, ...redirect }) => {
+  const targets = alternatesFor(redirect.page);
+  return { ...redirect, targets: locale ? Object.fromEntries(locales.map(other => [other, targets[locale]])) : targets };
+});

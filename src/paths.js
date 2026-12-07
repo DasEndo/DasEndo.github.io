@@ -3,7 +3,7 @@ export const slugs = {
   menu: { de: '', en: '' },
   projects: { de: 'projekte/', en: 'projects/' },
   about: { de: 'ueber-mich/', en: 'about/' },
-  toolbox: { de: 'toolbox/', en: 'toolbox/' },
+  skills: { de: 'faehigkeiten/', en: 'skills/' },
   contact: { de: 'kontakt/', en: 'contact/' },
   legal: { de: 'impressum/', en: 'legal-notice/' },
   privacy: { de: 'datenschutz/', en: 'privacy/' },
