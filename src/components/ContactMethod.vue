@@ -127,7 +127,10 @@ onUnmounted(() => {
 .info-button:focus-visible { outline-offset: 3px; border-radius: 2px; }
 .info-icon { display: block; width: 14px; height: 14px; }
 .info-button:hover, .info-button[aria-expanded="true"] { color: #eee; }
-.contact-tooltip { position: absolute; top: 100%; left: 0; z-index: 3; width: min(290px, 100%); padding: 12px 14px; border: 1px solid #3a3a3a; border-radius: 4px; background: #1b1b1b; color: #ccc; font-size: 12px; line-height: 1.65; box-shadow: 0 8px 24px #0005; }
+/* Same box as the project list on the skills page. */
+.contact-tooltip { position: absolute; top: calc(100% + 6px); left: 0; z-index: 3; width: min(290px, 100%); padding: 12px 14px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: rgb(12 14 21 / .96); color: var(--text-soft); font-size: 13px; line-height: 1.7; box-shadow: 0 18px 40px rgb(0 0 0 / .45); backdrop-filter: blur(8px); }
+/* Keeps the hover alive while the pointer crosses the gap to the box. */
+.contact-tooltip::before { content: ""; position: absolute; top: -7px; right: 0; left: 0; height: 7px; }
 .contact-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; min-height: 44px; gap: 12px; }
 .contact-value { min-width: 0; font-family: inherit; font-size: clamp(18px, 3vw, 27px); font-weight: 350; line-height: 1.5; overflow-wrap: anywhere; user-select: all; }
 .contact-link { text-decoration: underline; text-decoration-color: var(--line-strong); transition: color .18s, text-decoration-color .18s; text-underline-offset: 6px; text-decoration-thickness: 1px; }
