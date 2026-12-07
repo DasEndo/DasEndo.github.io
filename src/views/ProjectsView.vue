@@ -19,8 +19,8 @@ const { locale, t, l } = useI18n();
             <p class="project-meta">{{ project.year }}<template v-if="project.role"> · {{ l(project.role) }}</template></p>
             <h2>{{ project.title }} <span class="card-arrow" aria-hidden="true">→</span></h2>
             <p class="project-summary">{{ l(project.summary) }}</p>
-            <ul v-if="project.tags?.length" class="tag-list" aria-label="Tags">
-              <li v-for="tag in project.tags" :key="tag">{{ tag }}</li>
+            <ul v-if="project.skills?.length" class="tag-list" :aria-label="t.projects.tools">
+              <li v-for="skill in project.skills" :key="skill">{{ skill }}</li>
             </ul>
           </div>
         </RouterLink>

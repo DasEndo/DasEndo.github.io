@@ -15,7 +15,7 @@ const facts = computed(() => [
   { label: t.value.projects.year, value: project.value.year },
   { label: t.value.projects.role, value: l(project.value.role) },
   ...(project.value.facts ?? []).map(fact => ({ label: l(fact.label), value: l(fact.value) })),
-  { label: t.value.projects.tools, value: project.value.tags?.join(', ') },
+  { label: t.value.projects.tools, value: project.value.skills?.join(', ') },
 ].filter(fact => fact.value));
 const downloads = computed(() => (project.value.links ?? []).filter(link => link.type === 'download'));
 const otherLinks = computed(() => (project.value.links ?? []).filter(link => link.type !== 'download'));

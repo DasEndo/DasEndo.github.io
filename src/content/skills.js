@@ -3,7 +3,7 @@
 //   primary   true: always visible. Other areas sit behind a "more" toggle.
 //   level     'experienced' (used a lot, comfortable with it) or 'basics' (know my way around).
 //
-// Skill names that match a project's tags link that project on the skills page.
+// Projects link themselves to skills through their skills list in projects.js.
 export const skillAreas = [
   {
     id: 'game-development',

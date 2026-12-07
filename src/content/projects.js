@@ -7,7 +7,8 @@
 //   draft        true: visible only in the development server (pnpm dev), never in the published site.
 //   title        Project name.
 //   year, role   Shown on the card and the detail page.
-//   tags         Short labels such as engine or language.
+//   skills       Skills used in the project, spelled exactly as in skills.js. Shown on the card and the
+//                detail page, and the skills page links this project from each of them.
 //   cover        16:9 image for the card and link previews.
 //   summary      One or two sentences for the card.
 //   description  Paragraphs for the detail page.
@@ -25,7 +26,7 @@ export const projects = [
     title: 'Example Project',
     year: 2026,
     role: { de: 'Solo-Entwicklung', en: 'Solo developer' },
-    tags: ['Unity', 'C#'],
+    skills: ['Unity', 'C#'],
     cover: '/projects/example-project/cover.svg',
     summary: {
       de: 'Platzhalter-Projekt, das zeigt, wie Karte und Detailseite aussehen. Ersetze es durch ein echtes Projekt.',
