@@ -7,6 +7,7 @@ import { profile } from './content/profile.js';
 import { menuPages } from './pages.js';
 import { localizedPath } from './paths.js';
 import { headTags } from './metadata.js';
+import { nextMenuIndex } from './navigation.js';
 import { rememberLocale, useI18n } from './i18n.js';
 
 const route = useRoute();
@@ -20,6 +21,7 @@ const homePath = computed(() => localizedPath('menu', locale.value));
 const sectionOf = meta => (meta.page === 'project' ? 'projects' : meta.page);
 let previousSelection = sectionOf(route.meta) === 'menu' ? 'projects' : sectionOf(route.meta);
 let shouldFocus = false;
+let previousPath = null;
 
 function skipToContent() {
   document.querySelector('main h1')?.focus();
@@ -39,19 +41,49 @@ async function focusScreen() {
   if (!shouldFocus) return;
   await nextTick();
   if (route.meta.page === 'menu') view.value?.focusItem(previousSelection);
-  else document.querySelector('main h1')?.focus({ preventScroll: true });
+  else {
+    // Returning from a project selects its card again, like the main menu does.
+    const origin = previousPath && [...document.querySelectorAll('main [data-nav]')].find(link => link.getAttribute('href') === previousPath);
+    (origin ?? document.querySelector('main h1'))?.focus({ preventScroll: !origin });
+  }
   shouldFocus = false;
 }
 function onKeydown(event) {
   if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.target.closest('input, textarea, select, dialog, [contenteditable]')) return;
-  if (event.key === 'Escape' && route.meta.page !== 'menu') {
-    router.push(route.meta.parent ?? homePath.value);
-  } else if (route.meta.page === 'menu' && ['ArrowUp', 'ArrowDown'].includes(event.key)) {
+  // Escape and Backspace act like the back link: project page → projects, other pages → main menu.
+  if (['Escape', 'Backspace'].includes(event.key) && route.meta.page !== 'menu') {
     event.preventDefault();
-    view.value?.moveFocus(event.key === 'ArrowDown' ? 1 : -1);
+    router.push(route.meta.parent ?? homePath.value);
+  } else if (event.key in arrowDirections) {
+    if (route.meta.page === 'menu') {
+      event.preventDefault();
+      view.value?.moveFocus(arrowDirections[event.key]);
+    } else {
+      moveContentFocus(event, arrowDirections[event.key]);
+    }
   }
 }
-watch(() => route.path, () => {
+const arrowDirections = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 };
+// On content pages, arrow keys step through the page's main links (marked with data-nav).
+// Reading pages (long legal text) keep scrolling with the arrows until one of those links has focus.
+function moveContentFocus(event, direction) {
+  const items = [...document.querySelectorAll('main [data-nav]')].filter(element => element.getClientRects().length);
+  const index = items.indexOf(document.activeElement);
+  if (!items.length || (index < 0 && document.querySelector('main [data-reading]'))) return;
+  event.preventDefault();
+  if (index >= 0) {
+    items[nextMenuIndex(index, direction, items.length)].focus();
+    return;
+  }
+  // From the heading or elsewhere, continue with the nearest link in the arrow's direction.
+  // Without focus (fresh page load), start at the heading so the first step skips the back link.
+  const current = document.activeElement === document.body ? document.querySelector('main h1') ?? document.body : document.activeElement;
+  const follows = item => Boolean(current.compareDocumentPosition(item) & Node.DOCUMENT_POSITION_FOLLOWING);
+  const target = direction > 0 ? items.find(follows) ?? items[0] : items.findLast(item => !follows(item)) ?? items.at(-1);
+  target.focus();
+}
+watch(() => route.path, (path, oldPath) => {
+  previousPath = oldPath;
   if (sectionOf(route.meta) !== 'menu' && route.meta.page !== 'notfound') previousSelection = sectionOf(route.meta);
   shouldFocus = true;
   if (typeof document !== 'undefined') {

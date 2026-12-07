@@ -13,7 +13,7 @@ const { t } = useI18n();
       <h2>{{ t.legal.provider }}</h2>
       <address>{{ imprint.name }}<br><template v-for="line in imprint.address" :key="line">{{ line }}<br></template></address>
       <h2>{{ t.legal.contact }}</h2>
-      <p><a :href="`mailto:${imprint.email}`">{{ imprint.email }}</a></p>
+      <p><a :href="`mailto:${imprint.email}`" data-nav>{{ imprint.email }}</a></p>
       <p v-for="paragraph in imprint.additionalInformation" :key="paragraph">{{ paragraph }}</p>
     </div>
     <div v-else class="prose">

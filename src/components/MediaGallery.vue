@@ -28,7 +28,7 @@ function closeOnBackdrop(event) {
     <template v-for="(item, index) in items" :key="item.src ?? item.id">
       <div :class="index === 0 ? 'media-lead' : 'media-item'">
         <YouTubeEmbed v-if="item.type === 'youtube'" :id="item.id" :title="l(item.title) ?? 'YouTube'" :poster="item.poster" />
-        <a v-else class="media-image" :href="item.src" :aria-label="`${t.projects.openImage}: ${l(item.alt)}`" @click="openImage($event, item)">
+        <a v-else class="media-image" data-nav :href="item.src" :aria-label="`${t.projects.openImage}: ${l(item.alt)}`" @click="openImage($event, item)">
           <img :src="item.src" :alt="l(item.alt)" loading="lazy" decoding="async">
         </a>
       </div>
@@ -45,8 +45,9 @@ function closeOnBackdrop(event) {
 .media-lead { grid-column: 1 / -1; }
 .media-image { display: block; aspect-ratio: 16 / 9; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); cursor: zoom-in; }
 .media-image img { width: 100%; height: 100%; object-fit: cover; transition: transform .35s ease, opacity .2s; }
-.media-image:hover img { transform: scale(1.025); }
-.media-image:focus-visible { outline-offset: 3px; }
+.media-image { transition: border-color .2s, box-shadow .2s; }
+.media-image:hover, .media-image:focus-visible { border-color: rgb(139 163 255 / .45); box-shadow: 0 18px 40px -20px rgb(0 52 222 / .6); }
+.media-image:hover img, .media-image:focus-visible img { transform: scale(1.025); }
 .lightbox { max-width: min(94vw, 1400px); max-height: 92vh; padding: 0; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); color: var(--text); overflow: visible; }
 .lightbox::backdrop { background: rgb(4 5 9 / .86); backdrop-filter: blur(6px); }
 .lightbox img { display: block; max-width: min(94vw, 1400px); max-height: 92vh; object-fit: contain; border-radius: var(--radius); }

@@ -31,7 +31,7 @@ function play(event) {
         allowfullscreen
         referrerpolicy="strict-origin-when-cross-origin"
       ></iframe>
-      <a v-else class="video-facade" :href="`https://www.youtube.com/watch?v=${videoId}`" :aria-label="`${t.projects.playVideo}: ${title}`" @click="play">
+      <a v-else class="video-facade" data-nav :href="`https://www.youtube.com/watch?v=${videoId}`" :aria-label="`${t.projects.playVideo}: ${title}`" @click="play">
         <img v-if="poster" :src="poster" alt="" loading="lazy" decoding="async">
         <span class="play-button" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" /></svg></span>
         <span class="video-caption">{{ title }}</span>
@@ -50,10 +50,11 @@ iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .play-button { position: relative; display: grid; place-items: center; width: 68px; height: 68px; border-radius: 50%; background: var(--accent); color: #fff; box-shadow: 0 0 0 8px rgb(0 52 222 / .25); transition: transform .2s, box-shadow .2s; }
 .play-button svg { width: 26px; height: 26px; margin-left: 3px; }
 .video-facade:hover .play-button, .video-facade:focus-visible .play-button { transform: scale(1.06); box-shadow: 0 0 0 12px rgb(0 52 222 / .3); }
-.video-facade:hover img { opacity: .85; }
+.video-facade:hover img, .video-facade:focus-visible img { opacity: .85; }
 .video-caption { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 18px; background: linear-gradient(transparent, rgb(0 0 0 / .65)); font-size: 13px; }
 .video-notice { margin-top: 10px; color: var(--muted); font-size: 12px; line-height: 1.6; }
 .video-notice a { color: var(--text-soft); text-decoration: underline; text-decoration-color: var(--accent-ink); text-underline-offset: 3px; }
 .video-notice a:hover { color: #fff; }
-.video-facade:focus-visible { outline-offset: -3px; }
+.video-frame { transition: border-color .2s; }
+.video-frame:has(.video-facade:hover), .video-frame:has(.video-facade:focus-visible) { border-color: rgb(139 163 255 / .45); }
 </style>

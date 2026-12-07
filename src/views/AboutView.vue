@@ -11,8 +11,8 @@ const { locale, t } = useI18n();
   <ContentPanel :title="t.about.title">
     <div class="prose"><p v-for="paragraph in t.about.paragraphs" :key="paragraph">{{ paragraph }}</p></div>
     <nav class="inline-links" :aria-label="t.about.linksLabel">
-      <RouterLink :to="localizedPath('projects', locale)">{{ t.about.links.projects }} <span aria-hidden="true">→</span></RouterLink>
-      <RouterLink :to="localizedPath('contact', locale)">{{ t.about.links.contact }} <span aria-hidden="true">→</span></RouterLink>
+      <RouterLink :to="localizedPath('projects', locale)" data-nav>{{ t.about.links.projects }} <span aria-hidden="true">→</span></RouterLink>
+      <RouterLink :to="localizedPath('contact', locale)" data-nav>{{ t.about.links.contact }} <span aria-hidden="true">→</span></RouterLink>
     </nav>
   </ContentPanel>
 </template>

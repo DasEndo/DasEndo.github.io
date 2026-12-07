@@ -13,7 +13,7 @@ const { locale, t, l } = useI18n();
     <p class="panel-intro">{{ t.projects.intro }}</p>
     <ul v-if="publishedProjects.length" class="project-grid">
       <li v-for="project in publishedProjects" :key="project.slug">
-        <RouterLink :to="localizedPath('project', locale, project.slug)" class="project-card">
+        <RouterLink :to="localizedPath('project', locale, project.slug)" class="project-card" data-nav>
           <div class="project-cover"><img :src="project.cover" alt="" loading="lazy" decoding="async"></div>
           <div class="project-card-body">
             <p class="project-meta">{{ project.year }}<template v-if="project.role"> · {{ l(project.role) }}</template></p>
