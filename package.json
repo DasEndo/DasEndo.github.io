@@ -9,6 +9,7 @@
   },
   "scripts": {
     "dev": "vite --host 127.0.0.1",
+    "dev:lan": "vite --host",
     "build": "node tools/build.mjs",
     "preview": "node tools/preview.mjs",
     "test": "node --test tests/navigation.test.js tests/locale.test.js",

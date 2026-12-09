@@ -159,3 +159,8 @@ kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; 
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .motion-toggle { display: none; }
 }
+
+/* Touch screens never show the pointer spotlight, so there is nothing to pause. */
+@media (pointer: coarse) {
+  .motion-toggle { display: none; }
+}
